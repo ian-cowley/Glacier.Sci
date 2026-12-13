@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="src/Glacier.Sci/Glacier.Sci.csproj" />
+  <Project Path="tests/Glacier.Sci.Tests/Glacier.Sci.Tests.csproj" />
+  <Project Path="benchmarks/Glacier.Sci.Benchmarks/Glacier.Sci.Benchmarks.csproj" />
+</Solution>

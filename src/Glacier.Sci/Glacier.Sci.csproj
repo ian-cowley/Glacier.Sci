@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <IsAotCompatible>true</IsAotCompatible>
+    <NoWarn>$(NoWarn);CS1591;CS8981</NoWarn>
+
+    <!-- Package Metadata -->
+    <PackageId>Glacier.Sci</PackageId>
+    <Version>1.0.0</Version>
+    <Authors>Ian Cowley</Authors>
+    <Company>Glacier Software</Company>
+    <Product>Glacier .NET 10 Ecosystem</Product>
+    <Description>Zero-allocation, SIMD-accelerated pure C# .NET 10 scientific computing library covering FFT/signal processing, statistics, distributions, optimization, ODEs, quadrature, interpolation, sparse linear solvers, and special functions.</Description>
+    <PackageProjectUrl>https://github.com/ian-cowley/Glacier.Sci</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/ian-cowley/Glacier.Sci</RepositoryUrl>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <Copyright>Copyright (c) 2026 Glacier Software</Copyright>
+    <Deterministic>true</Deterministic>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="..\..\README.md" Pack="true" PackagePath="\" Condition="Exists('..\..\README.md')" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Glacier.Sci.Tests" />
+  </ItemGroup>
+
+</Project>

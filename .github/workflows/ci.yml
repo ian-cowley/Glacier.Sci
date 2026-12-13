@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+    tags: ['v*']
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  build-and-test:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: 1
+      DOTNET_SKIP_FIRST_TIME_EXPERIENCE: 1
+      DOTNET_NOLOGO: true
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restore dependencies
+        run: dotnet restore Glacier.Sci.slnx
+
+      - name: Build
+        run: dotnet build Glacier.Sci.slnx --configuration Release --no-restore
+
+      - name: Run tests
+        run: dotnet test tests/Glacier.Sci.Tests/Glacier.Sci.Tests.csproj --configuration Release --no-build --collect:"XPlat Code Coverage" --blame-hang --blame-hang-dump-type none --blame-hang-timeout 60s
+
+      - name: Pack
+        if: matrix.os == 'ubuntu-latest'
+        run: dotnet pack src/Glacier.Sci/Glacier.Sci.csproj --configuration Release --no-build --output packages
