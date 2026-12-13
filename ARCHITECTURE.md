@@ -31,20 +31,22 @@
 `Glacier.Sci` operates as a Tier 2 foundational compute library inside the Glacier .NET 10 ecosystem. Host applications, interactive notebooks, and domain services call `Glacier.Sci` directly over contiguous `Span<double>` and `ReadOnlySpan<double>` memory views.
 
 ```mermaid
-%%{init: {'theme': 'dark', 'themeVariables': { 'darkMode': true }}}%%
+%%{init: {'theme': 'base', 'themeVariables': {
+  'background': '#0f1014',
+  'primaryColor': '#181a20',
+  'primaryTextColor': '#e5e7eb',
+  'primaryBorderColor': '#06b6d4',
+  'lineColor': '#8b93a3',
+  'secondaryColor': '#131419',
+  'tertiaryColor': '#1e2028',
+  'fontFamily': 'Inter, Segoe UI, sans-serif'
+}}}%%
 flowchart TD
     User["Developer / Quant Engineer"] -->|Calls Span & Solver APIs| Sci["Glacier.Sci\n(Pure .NET 10 Scientific Kernels)"]
     Notebook["Glacier.Notebook\n(Interactive C# Kernel)"] -->|Runs Scientific Workflows| Sci
     Polaris["Glacier.Polaris\n(Columnar DataFrames)"] -->|Exposes Contiguous Double Columns| Sci
     Plot["Glacier.Plot\n(High-Speed Charting)"] -->|Renders Spectra & ODE Curves| Sci
     Cpu["CPU Hardware\n(AVX-512 / AVX2 / ARM Neon)"] -->|Executes Vector Intrinsics| Sci
-
-    style Sci fill:#1f6feb,stroke:#58a6ff,stroke-width:2px,color:#ffffff
-    style Notebook fill:#1f6feb,stroke:#58a6ff,stroke-width:2px,color:#ffffff
-    style Polaris fill:#238636,stroke:#3fb950,stroke-width:2px,color:#ffffff
-    style Plot fill:#8957e5,stroke:#bc8cff,stroke-width:2px,color:#ffffff
-    style Cpu fill:#8957e5,stroke:#bc8cff,stroke-width:2px,color:#ffffff
-    style User fill:#30363d,stroke:#8b949e,stroke-width:2px,color:#ffffff
 ```
 
 ## 4. Solution Strategy
@@ -59,7 +61,16 @@ flowchart TD
 ### Level 2 Container Diagram
 
 ```mermaid
-%%{init: {'theme': 'dark', 'themeVariables': { 'darkMode': true }}}%%
+%%{init: {'theme': 'base', 'themeVariables': {
+  'background': '#0f1014',
+  'primaryColor': '#181a20',
+  'primaryTextColor': '#e5e7eb',
+  'primaryBorderColor': '#06b6d4',
+  'lineColor': '#8b93a3',
+  'secondaryColor': '#131419',
+  'tertiaryColor': '#1e2028',
+  'fontFamily': 'Inter, Segoe UI, sans-serif'
+}}}%%
 flowchart TD
     subgraph SciPkg["Glacier.Sci Assembly (Level 2 Container)"]
         Special["Special\n(Erf, Gamma, Beta, Bessel)"]
@@ -79,21 +90,21 @@ flowchart TD
     Optimize --> Simd
     Integrate --> Simd
     Sparse --> Simd
-
-    style Special fill:#1f6feb,stroke:#58a6ff,stroke-width:2px,color:#ffffff
-    style Signal fill:#1f6feb,stroke:#58a6ff,stroke-width:2px,color:#ffffff
-    style Stats fill:#1f6feb,stroke:#58a6ff,stroke-width:2px,color:#ffffff
-    style Optimize fill:#1f6feb,stroke:#58a6ff,stroke-width:2px,color:#ffffff
-    style Integrate fill:#1f6feb,stroke:#58a6ff,stroke-width:2px,color:#ffffff
-    style Interpolate fill:#238636,stroke:#3fb950,stroke-width:2px,color:#ffffff
-    style Sparse fill:#238636,stroke:#3fb950,stroke-width:2px,color:#ffffff
-    style Simd fill:#8957e5,stroke:#bc8cff,stroke-width:2px,color:#ffffff
 ```
 
 ### Level 3 Component Diagram (Sparse and Signal Pipelines)
 
 ```mermaid
-%%{init: {'theme': 'dark', 'themeVariables': { 'darkMode': true }}}%%
+%%{init: {'theme': 'base', 'themeVariables': {
+  'background': '#0f1014',
+  'primaryColor': '#181a20',
+  'primaryTextColor': '#e5e7eb',
+  'primaryBorderColor': '#06b6d4',
+  'lineColor': '#8b93a3',
+  'secondaryColor': '#131419',
+  'tertiaryColor': '#1e2028',
+  'fontFamily': 'Inter, Segoe UI, sans-serif'
+}}}%%
 flowchart TD
     subgraph Internals["Zero-Alloc Execution Internals (Level 3 Component)"]
         FftEngine["Fft\n(Radix-2 In-Place + Bluestein)"]
@@ -108,12 +119,6 @@ flowchart TD
     Biquad -->|Edge Reflection Pad| Pool
     Csr -->|AVX2 / AVX-512 Supported| Csr
     Csr -->|Unsupported CPU| Fallback
-
-    style FftEngine fill:#1f6feb,stroke:#58a6ff,stroke-width:2px,color:#ffffff
-    style Biquad fill:#1f6feb,stroke:#58a6ff,stroke-width:2px,color:#ffffff
-    style Csr fill:#8957e5,stroke:#bc8cff,stroke-width:2px,color:#ffffff
-    style Pool fill:#238636,stroke:#3fb950,stroke-width:2px,color:#ffffff
-    style Fallback fill:#da3633,stroke:#f85149,stroke-width:2px,color:#ffffff
 ```
 
 > **Visual Metaphor:** `CsrMatrix` stores sparse entries like a compact railroad timetable. Instead of keeping an empty seat chart for every station pair, it packs all active departures into one flat `Values` lane and marks where each row starts in `RowPointers`.
@@ -125,6 +130,16 @@ flowchart TD
 ### Level 4 Code and Struct Memory Layout
 
 ```mermaid
+%%{init: {'theme': 'base', 'themeVariables': {
+  'background': '#0f1014',
+  'primaryColor': '#181a20',
+  'primaryTextColor': '#e5e7eb',
+  'primaryBorderColor': '#06b6d4',
+  'lineColor': '#8b93a3',
+  'secondaryColor': '#131419',
+  'tertiaryColor': '#1e2028',
+  'fontFamily': 'Inter, Segoe UI, sans-serif'
+}}}%%
 classDiagram
     direction TB
     class CsrMatrix {
@@ -148,6 +163,16 @@ classDiagram
 ## 6. Runtime View
 
 ```mermaid
+%%{init: {'theme': 'base', 'themeVariables': {
+  'background': '#0f1014',
+  'primaryColor': '#181a20',
+  'primaryTextColor': '#e5e7eb',
+  'primaryBorderColor': '#06b6d4',
+  'lineColor': '#8b93a3',
+  'secondaryColor': '#131419',
+  'tertiaryColor': '#1e2028',
+  'fontFamily': 'Inter, Segoe UI, sans-serif'
+}}}%%
 sequenceDiagram
     participant Caller as Application Caller
     participant Solver as IterativeSolvers.ConjugateGradient

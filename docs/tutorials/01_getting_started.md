@@ -14,7 +14,7 @@ You generate a noisy sine wave, remove high-frequency noise, detect peaks, and c
 
 ```powershell
 dotnet new console -n SciQuickstart
-dotnet add SciQuickstart reference Glacier.Sci/src/Glacier.Sci/Glacier.Sci.csproj
+dotnet add SciQuickstart reference ../Glacier.Sci/src/Glacier.Sci/Glacier.Sci.csproj
 ```
 
 ## Step 2: Generate a Noisy Signal
@@ -58,7 +58,7 @@ Console.WriteLine($"Peaks: {peaks.Length}, Mean: {mean:F4}, StdDev: {std:F4}");
 
 ## Step 4: Run the Program
 
-1. Run `dotnet run -c Release` in the terminal.
+1. Run `dotnet run -c Release` in the terminal (or run the bundled demo: `dotnet run --project samples/Glacier.Sci.Demo/Glacier.Sci.Demo.csproj -c Release`).
 2. Confirm that the output reports 5 peaks near unit height and a near-zero mean.
 
 ## Next Steps

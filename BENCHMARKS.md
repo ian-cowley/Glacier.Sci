@@ -31,6 +31,6 @@ This report records empirical latency and managed heap allocation telemetry for 
 2. Run the quick timing probe or the full `BenchmarkDotNet` suite.
 
 ```powershell
-dotnet build Glacier.Sci/Glacier.Sci.slnx -c Release
-dotnet run --project Glacier.Sci/benchmarks/Glacier.Sci.Benchmarks/Glacier.Sci.Benchmarks.csproj -c Release -- --quick
+dotnet build Glacier.Sci.slnx -c Release
+dotnet run --project benchmarks/Glacier.Sci.Benchmarks/Glacier.Sci.Benchmarks.csproj -c Release -- --quick
 ```
