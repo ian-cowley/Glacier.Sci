@@ -239,6 +239,15 @@ public static class HypothesisTests
 
         int n1 = sample1.Length;
         int n2 = sample2.Length;
+        for (int k = 0; k < n1; k++)
+        {
+            if (double.IsNaN(sample1[k])) return new HypothesisTestResult(double.NaN, double.NaN);
+        }
+        for (int k = 0; k < n2; k++)
+        {
+            if (double.IsNaN(sample2[k])) return new HypothesisTestResult(double.NaN, double.NaN);
+        }
+
         double[] s1 = ArrayPool<double>.Shared.Rent(n1);
         double[] s2 = ArrayPool<double>.Shared.Rent(n2);
         try

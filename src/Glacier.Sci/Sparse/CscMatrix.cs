@@ -72,6 +72,25 @@ public sealed class CscMatrix
         if (x.Length < Cols) throw new ArgumentException("Input vector x is shorter than matrix column count.", nameof(x));
         if (y.Length < Rows) throw new ArgumentException("Output vector y is shorter than matrix row count.", nameof(y));
 
+        int nnz = Values.Length;
+        if (RowIndices.Length != nnz || ColPointers.Length != Cols + 1)
+            throw new InvalidOperationException("CSC matrix backing arrays were mutated to inconsistent lengths.");
+        int prev = ColPointers[0];
+        if (prev < 0 || prev > nnz || ColPointers[Cols] != nnz)
+            throw new InvalidOperationException("CSC matrix ColPointers bounds are invalid.");
+        for (int c = 1; c <= Cols; c++)
+        {
+            int cur = ColPointers[c];
+            if (cur < prev || cur > nnz)
+                throw new InvalidOperationException("CSC matrix ColPointers are non-monotonic or out of bounds.");
+            prev = cur;
+        }
+        for (int k = 0; k < nnz; k++)
+        {
+            if ((uint)RowIndices[k] >= (uint)Rows)
+                throw new InvalidOperationException($"CSC matrix row index {RowIndices[k]} at {k} is out of range [0, {Rows}).");
+        }
+
         y.Slice(0, Rows).Clear();
         ref double py = ref MemoryMarshal.GetReference(y);
 
