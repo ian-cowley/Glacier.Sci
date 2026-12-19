@@ -196,6 +196,8 @@ public sealed class CsrMatrix
         if (y.Length < Rows) throw new ArgumentException("Output vector y is shorter than matrix row count.", nameof(y));
         if (Rows == 0) return;
 
+        ValidateRuntimeBounds();
+
         fixed (double* px = &MemoryMarshal.GetReference(x))
         fixed (double* pVal = Values)
         fixed (int* pCol = ColIndices)
@@ -287,6 +289,13 @@ public sealed class CsrMatrix
     {
         if (x.Length < Rows) throw new ArgumentException("Input vector x is shorter than matrix row count.", nameof(x));
         if (y.Length < Cols) throw new ArgumentException("Output vector y is shorter than matrix column count.", nameof(y));
+        if (Rows == 0)
+        {
+            y.Slice(0, Cols).Clear();
+            return;
+        }
+
+        ValidateRuntimeBounds();
 
         y.Slice(0, Cols).Clear();
         ref double py = ref MemoryMarshal.GetReference(y);
@@ -322,6 +331,28 @@ public sealed class CsrMatrix
             {
                 diagonal[r] = Values[idx];
             }
+        }
+    }
+
+    private void ValidateRuntimeBounds()
+    {
+        int nnz = Values.Length;
+        if (ColIndices.Length != nnz || RowPointers.Length != Rows + 1)
+            throw new InvalidOperationException("CSR matrix backing arrays were mutated to inconsistent lengths.");
+        int prev = RowPointers[0];
+        if (prev < 0 || prev > nnz || RowPointers[Rows] != nnz)
+            throw new InvalidOperationException("CSR matrix RowPointers bounds are invalid.");
+        for (int r = 1; r <= Rows; r++)
+        {
+            int cur = RowPointers[r];
+            if (cur < prev || cur > nnz)
+                throw new InvalidOperationException("CSR matrix RowPointers are non-monotonic or out of bounds.");
+            prev = cur;
+        }
+        for (int k = 0; k < nnz; k++)
+        {
+            if ((uint)ColIndices[k] >= (uint)Cols)
+                throw new InvalidOperationException($"CSR matrix column index {ColIndices[k]} at {k} is out of range [0, {Cols}).");
         }
     }
 
