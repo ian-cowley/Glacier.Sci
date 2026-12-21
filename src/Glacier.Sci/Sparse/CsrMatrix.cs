@@ -2,6 +2,7 @@ using System.Buffers;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Runtime.Intrinsics;
+using System.Runtime.Intrinsics.Arm;
 using System.Runtime.Intrinsics.X86;
 
 namespace Glacier.Sci.Sparse;
@@ -248,6 +249,42 @@ public sealed class CsrMatrix
                         acc = Fma.IsSupported ? Fma.MultiplyAdd(vv, vx, acc) : acc + vv * vx;
                     }
                     double sum = Vector256.Sum(acc);
+                    for (; k < end; k++)
+                    {
+                        sum += pVal[k] * px[pCol[k]];
+                    }
+                    py[r] = sum;
+                }
+            }
+            else if (AdvSimd.Arm64.IsSupported)
+            {
+                for (int r = 0; r < Rows; r++)
+                {
+                    int start = pRow[r];
+                    int end = pRow[r + 1];
+                    int k = start;
+                    Vector128<double> acc0 = Vector128<double>.Zero;
+                    Vector128<double> acc1 = Vector128<double>.Zero;
+                    int limit4 = end - 4;
+                    for (; k <= limit4; k += 4)
+                    {
+                        Vector128<double> vx0 = Vector128.Create(px[pCol[k]], px[pCol[k + 1]]);
+                        Vector128<double> vv0 = Vector128.Load(pVal + k);
+                        acc0 = AdvSimd.Arm64.FusedMultiplyAdd(acc0, vv0, vx0);
+
+                        Vector128<double> vx1 = Vector128.Create(px[pCol[k + 2]], px[pCol[k + 3]]);
+                        Vector128<double> vv1 = Vector128.Load(pVal + k + 2);
+                        acc1 = AdvSimd.Arm64.FusedMultiplyAdd(acc1, vv1, vx1);
+                    }
+                    Vector128<double> acc = AdvSimd.Arm64.Add(acc0, acc1);
+                    int limit2 = end - 2;
+                    for (; k <= limit2; k += 2)
+                    {
+                        Vector128<double> vx = Vector128.Create(px[pCol[k]], px[pCol[k + 1]]);
+                        Vector128<double> vv = Vector128.Load(pVal + k);
+                        acc = AdvSimd.Arm64.FusedMultiplyAdd(acc, vv, vx);
+                    }
+                    double sum = AdvSimd.Arm64.AddPairwiseScalar(acc).ToScalar();
                     for (; k < end; k++)
                     {
                         sum += pVal[k] * px[pCol[k]];
