@@ -10,9 +10,9 @@
 [![Website](https://img.shields.io/badge/Website-glaciersoftware.dev-06b6d4.svg)](https://glaciersoftware.dev/)
 [![Glacier Ecosystem](https://img.shields.io/badge/Glacier-Ecosystem-0891b2.svg)](https://github.com/ian-cowley/Glacier.Ecosystem)
 
-`Glacier.Sci` brings SciPy-class numerical computing—signal processing, FFTs, distributions, hypothesis tests, nonlinear optimization, ODE solvers, cubic splines, sparse linear algebra, and special functions—directly into pure C# on .NET 10+. You can filter sensor signals, solve sparse linear systems, or run L-BFGS fits without shelling out to Python or bundling native C/Fortran DLLs.
+`Glacier.Sci` (`v1.1.0`) brings SciPy-class numerical computing—signal processing, FFTs, distributions, hypothesis tests, nonlinear optimization, ODE solvers, cubic splines, sparse linear algebra, and special functions—directly into pure C# on .NET 10+. You can filter sensor signals, solve sparse linear systems, or run L-BFGS fits without shelling out to Python or bundling native C/Fortran DLLs.
 
-Every hot-path kernel writes into caller-owned `Span<double>` buffers or rents scratch workspace via `ArrayPool<double>.Shared`, dispatches across `Vector512<double>`, `Vector256<double>`, and `Vector128<double>` with portable scalar tails, and compiles cleanly under Native AOT (`IsAotCompatible=true`) with zero third-party dependencies.
+Every hot-path kernel writes into caller-owned `Span<double>` buffers or rents scratch workspace via `ArrayPool<double>.Shared`, dispatches across `Vector512<double>`, `Vector256<double>`, `Vector128<double>`, and ARM64 NEON (`AdvSimd.Arm64`) with portable scalar tails, and compiles cleanly under Native AOT (`IsAotCompatible=true`) with zero third-party dependencies.
 
 ![Glacier.Sci Overview](assets/overview.jpg)
 
@@ -51,7 +51,7 @@ Console.WriteLine($"Mean={mean:F2}, StdDev={std:F2}, DC={real[0]:F2}");
 | `Glacier.Sci.Optimize` | L-BFGS (Wolfe line search), Nelder-Mead, Brent root/min, Newton-Raphson, Levenberg-Marquardt | Pooled workspace vectors (`ArrayPool<double>.Shared`) |
 | `Glacier.Sci.Integrate` | Trapezoid, Simpson, Adaptive G7-K15 quadrature, RK4, Dormand-Prince RK45 | FSAL dense output and adaptive step sizing |
 | `Glacier.Sci.Interpolate` | Linear, Natural & Not-a-Knot cubic splines, PCHIP, Akima splines | Tridiagonal Thomas solves without overshoot |
-| `Glacier.Sci.Sparse` | CSR/CSC matrices, Conjugate Gradient, BiCGSTAB | AVX-512/AVX2 gather SpMV over 3 flat primitive arrays |
+| `Glacier.Sci.Sparse` | CSR/CSC matrices, Conjugate Gradient, BiCGSTAB | AVX-512/AVX2/ARM64 NEON (`AdvSimd.Arm64`) FMA SpMV over 3 flat primitive arrays |
 | `Glacier.Sci.Special` | `Erf`/`Erfc`/`InverseErf`, `Gamma`/`LogGamma`, `Beta`, incomplete Beta/Gamma, Bessel `J0`/`J1`/`I0` | Pure managed Cody rational & Lanczos approximations |
 
 ## Benchmarks
@@ -63,7 +63,8 @@ Measured in `Release` on `.NET 10.0` (`Glacier.Sci.Benchmarks --quick` after war
 | `Fft.Forward` (Radix-2) | `N = 1024` split real/imag | `10.280 us` | **`0 B`** |
 | `DescriptiveStats.Variance` | `N = 100,000` SIMD two-pass | `45.816 us` | **`0 B`** |
 | `DigitalFilters.FiltFilt` | `N = 1024`, 4th-order Butterworth | `22.306 us` | **`0 B`** |
-| `CsrMatrix.Multiply` (SpMV) | `10,000 x 10,000`, ~30K nnz | `37.955 us` | **`0 B`** |
+| `CsrMatrix.Multiply` (SpMV) | `10,000 x 10,000`, ~30K nnz (Windows x64) | `37.955 us` | **`0 B`** |
+| `CsrMatrix.Multiply` (Apple M6 NEON) | `4096 x 4096`, `1%` nnz (`167,936`, `AdvSimd.Arm64`) | `0.0911 ms` (`23.03 GB/s`, `3.689 GFLOPS`) | **`0 B`** |
 | `IterativeSolvers.ConjugateGradient` | `1,000 x 1,000` SPD Jacobi-CG | `103.381 us` | **`0 B`** |
 
 See [BENCHMARKS.md](BENCHMARKS.md) for all 12 benchmarked operations and reproduction commands.
