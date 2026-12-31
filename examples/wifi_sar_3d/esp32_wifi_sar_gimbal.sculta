@@ -1,0 +1,161 @@
+# Glacier.Sci // ESP32-C5 5 GHz Wi-Fi CSI / SAR 3D Bounce Imager
+# 3D-Printable Pan-Tilt Gimbal + 0.96" OLED Console + Directional Patch Antenna Enclosure
+# Units: mm | Coordinate Frame: Z-up | Front (-Y) faces target scene
+# Zero volumetric interpenetrations: all mating parts sit flush CONTACT or with FDM clearance!
+
+units("mm")
+
+# Parametric dimensions (mm)
+base_r = 74.0
+base_h = 8.0
+turret_y = 14.0
+turret_r = 42.0
+turret_z0 = 8.0
+turret_h = 32.0
+pivot_z = 132.0
+
+# 1. Weighted Circular Pedestal Base (flat z0=0..8 for support-free FDM printing)
+_m4_holes = [cyl(2.4, base_h + 6, segs=32, at=(62 * cos(pi/4 + i * pi/2), 62 * sin(pi/4 + i * pi/2), base_h / 2)) for i in range(4)]
+base_plate = cyl(base_r, base_h, segs=64, z0=0)
+  | bevel(top_rim, 1.5, segs=2)
+  | cut(_m4_holes)
+  | cut(box(12, 18, base_h + 4, at=(0, turret_y + turret_r + 14, base_h / 2)))
+  | mat("graphite_petg", color=(0.18, 0.21, 0.25), metallic=0.12, roughness=0.48)
+
+# 2. Central Pan Turret Housing (flush on base_plate z=8.0, top z=40.0, front edge y=-28.0)
+_servo_pocket = box(24, 14, 24, at=(0, turret_y, turret_z0 + turret_h - 10))
+pan_turret_housing = cyl(turret_r, turret_h, segs=64, at=(0, turret_y, turret_z0 + turret_h / 2))
+  | bevel(top_rim, 1.5, segs=2)
+  | cut(_servo_pocket)
+  | cut(box(16, 16, 14, at=(0, turret_y + turret_r - 2, 16)))
+  | mat("slate_abs", color=(0.24, 0.28, 0.34), metallic=0.15, roughness=0.42)
+
+# 3. Machined Bearing Thrust Collar (flush z=[40.0, 46.0] between turret and yoke)
+pan_bearing_ring = pipe(38.0, 26.0, 6.0, segs=64)
+  | move(0, turret_y, 43.0)
+  | mat("brushed_steel", color=(0.66, 0.71, 0.77), metallic=0.90, roughness=0.24)
+
+# 4. Front Stationary 0.96" SSD1306 OLED + Buzzer + LED Control Console
+# Flush on base_plate z=8.0 (z=[8, 40]) and flush against turret front y=-28.0 (y=[-56, -28])
+_oled_recess = box(29.0, 4.0, 16.5, at=(0, -55.0, 25.0))
+_usb_slot = box(6.0, 11.0, 4.5, at=(33.0, -42.0, 15.0))
+_buzzer_slots = [box(1.6, 4.0, 9.0, at=(20.0 + i * 3.4, -55.0, 24.0)) for i in range(3)]
+_led_pockets = [cyl(2.4, 3.0, segs=24, axis=y, at=(-10.0 + i * 10.0, -55.5, 11.6)) for i in range(3)]
+oled_console = box(68.0, 28.0, 32.0, z0=8.0)
+  | move(0, -42.0, 0)
+  | bevel(vertical, 2.5, segs=2)
+  | cut(_oled_recess)
+  | cut(_usb_slot)
+  | cut(_buzzer_slots)
+  | cut(_led_pockets)
+  | mat("anodized_teal", color=(0.14, 0.44, 0.50), metallic=0.45, roughness=0.34)
+
+# Recessed 0.96" SSD1306 OLED bezel (flush y=[-58.0, -56.0]) + screen inside cutout (0.05mm clearance)
+oled_bezel = box(31.5, 2.0, 19.0, at=(0, -57.0, 25.0))
+  | cut(box(25.6, 4.0, 13.6, at=(0, -57.0, 25.0)))
+  | mat("matte_black", color=(0.07, 0.08, 0.10), metallic=0.1, roughness=0.55)
+
+oled_screen = box(25.4, 1.8, 13.4, at=(0, -56.9, 25.0))
+  | mat("oled_cyan", color=(0.10, 0.85, 0.98), metallic=0.0, roughness=0.18, emissive=(0.12, 0.88, 1.0), emissive_strength=2.2)
+
+# Three status indicator LEDs seated cleanly in front face y=-56.0 (0.1mm clearance to pocket walls)
+led_pwr = cyl(2.2, 2.8, segs=24, axis=y, at=(-10.0, -57.4, 11.6))
+  | mat("led_green", color=(0.18, 0.92, 0.36), metallic=0.0, roughness=0.2, emissive=(0.18, 0.95, 0.35), emissive_strength=1.8)
+
+led_tx = cyl(2.2, 2.8, segs=24, axis=y, at=(0.0, -57.4, 11.6))
+  | mat("led_amber", color=(0.98, 0.72, 0.15), metallic=0.0, roughness=0.2, emissive=(1.0, 0.68, 0.10), emissive_strength=1.8)
+
+led_csi = cyl(2.2, 2.8, segs=24, axis=y, at=(10.0, -57.4, 11.6))
+  | mat("led_red", color=(0.96, 0.22, 0.18), metallic=0.0, roughness=0.2, emissive=(1.0, 0.18, 0.14), emissive_strength=1.8)
+
+# 5. Pan U-Bracket Yoke (flush on pan_bearing_ring z=46.0; crossbar z=[46, 58])
+_yoke_base = box(108.0, 44.0, 12.0, at=(0, turret_y, 52.0)) | bevel(vertical, 4.0, segs=2)
+_yoke_arm_l = box(12.0, 36.0, 76.0, at=(-48.0, turret_y, 94.0)) | bevel(vertical, 2.0, segs=2)
+_yoke_arm_r = box(12.0, 36.0, 76.0, at=(48.0, turret_y, 94.0)) | bevel(vertical, 2.0, segs=2)
+_boss_l = cyl(18.0, 12.0, segs=48, axis=x, at=(-48.0, turret_y, pivot_z))
+_boss_r = cyl(18.0, 12.0, segs=48, axis=x, at=(48.0, turret_y, pivot_z))
+pan_yoke = _yoke_base
+  | add(_yoke_arm_l)
+  | add(_yoke_arm_r)
+  | add(_boss_l)
+  | add(_boss_r)
+  | cut(cyl(6.2, 124.0, segs=48, axis=x, at=(0, turret_y, pivot_z)))
+  | mat("yoke_petg", color=(0.28, 0.33, 0.40), metallic=0.22, roughness=0.38)
+
+# 6. Tilt Servo Housing (flange flush x=54.0 on right yoke arm; body x=[58, 76])
+_servo_flange = box(4.0, 24.0, 46.0, at=(56.0, turret_y, pivot_z - 4.0))
+tilt_servo_body = box(18.0, 24.0, 34.0, at=(67.0, turret_y, pivot_z - 4.0))
+  | bevel(vertical, 1.5, segs=2)
+  | add(_servo_flange)
+  | mat("servo_cobalt", color=(0.12, 0.32, 0.68), metallic=0.15, roughness=0.45)
+
+# Steel Tilt Axle Shaft (x=[-54, +54], r=6.0 -> 0.2mm clearance inside yoke bore r=6.2!)
+tilt_axle_shaft = cyl(6.0, 108.0, segs=48, axis=x, at=(0.0, turret_y, pivot_z))
+  | mat("steel_shaft", color=(0.74, 0.78, 0.84), metallic=0.92, roughness=0.20)
+
+# Left axle endcap (flush x=[-58, -54] against left yoke boss x=-54)
+axle_endcap = cyl(9.5, 4.0, segs=32, axis=x, at=(-56.0, turret_y, pivot_z))
+  | mat("brushed_steel", color=(0.66, 0.71, 0.77), metallic=0.90, roughness=0.24)
+
+# 7. Tilt Cradle & 5 GHz Directional Patch Antenna Assembly
+# Balanced forward stack: patch_backplate y=[-16, -12], esp32_rf_backpack y=[-12, 7.6] (clear of axle y=[8, 20]!)
+patch_backplate = box(74.0, 4.0, 74.0, at=(0, -14.0, pivot_z))
+  | bevel(vertical, 1.2, segs=2)
+  | mat("aluminum_reflector", color=(0.78, 0.81, 0.85), metallic=0.92, roughness=0.22)
+
+# Support cheeks flush on patch_backplate y=-12 and backpack sides x=+/-32, bored for axle r=6.2 (0.2mm gap!)
+tilt_cradle_l = box(5.0, 32.0, 24.0, at=(-34.5, 4.0, pivot_z))
+  | cut(cyl(6.2, 16.0, segs=48, axis=x, at=(-34.5, turret_y, pivot_z)))
+  | mat("cradle_dark", color=(0.20, 0.24, 0.29), metallic=0.25, roughness=0.40)
+
+tilt_cradle_r = box(5.0, 32.0, 24.0, at=(34.5, 4.0, pivot_z))
+  | cut(cyl(6.2, 16.0, segs=48, axis=x, at=(34.5, turret_y, pivot_z)))
+  | mat("cradle_dark", color=(0.20, 0.24, 0.29), metallic=0.25, roughness=0.40)
+
+# Dielectric PTFE/ABS Radome (flush y=[-24, -16] against aluminum reflector y=-16)
+patch_radome = box(68.0, 8.0, 68.0, at=(0, -20.0, pivot_z))
+  | bevel(vertical, 1.8, segs=2)
+  | mat("ptfe_radome", color=(0.90, 0.91, 0.88), metallic=0.0, roughness=0.42)
+
+# Exposed 5.18 GHz Copper Microstrip Patch Radiator (flush y=[-25.8, -24.0] w/ via bore for brass feed pin!)
+copper_patch = box(28.0, 1.8, 28.0, at=(0, -24.9, pivot_z))
+  | cut(cyl(1.7, 4.0, segs=24, axis=y, at=(0, -24.9, pivot_z - 6.5)))
+  | mat("rf_copper", color=(0.86, 0.50, 0.28), metallic=0.94, roughness=0.20)
+
+patch_feed_pin = cyl(1.6, 1.8, segs=24, axis=y, at=(0, -24.9, pivot_z - 6.5))
+  | mat("rf_brass", color=(0.85, 0.68, 0.26), metallic=0.92, roughness=0.24)
+
+# 8. Rear ESP32-C5 RF Node Backpack (y=[-12.0, 7.6] -> flush on backplate -12, 0.4mm clear of axle y=8.0!)
+esp32_rf_backpack = box(64.0, 19.6, 54.0, at=(0, -2.2, pivot_z))
+  | bevel(vertical, 2.2, segs=2)
+  | cut([box(2.0, 6.0, 18.0, at=(-22.0 + i * 5.0, 6.0, pivot_z + 10.0)) for i in range(4)])
+  | mat("backpack_teal", color=(0.16, 0.48, 0.54), metallic=0.38, roughness=0.36)
+
+# Dual brass SMA bulkhead connectors flush on bottoms (backpack z=105.0, backplate z=95.0)
+sma_tx_port = cyl(4.6, 12.0, segs=6, at=(18.0, -2.0, 99.0))
+  | mat("rf_brass", color=(0.85, 0.68, 0.26), metallic=0.92, roughness=0.24)
+
+sma_patch_port = cyl(4.6, 10.0, segs=6, at=(0.0, -14.0, 90.0))
+  | mat("rf_brass", color=(0.85, 0.68, 0.26), metallic=0.92, roughness=0.24)
+
+# Smooth Bezier 50 Ohm coax jumper leaving & entering vertically (0.1mm clean cap fit, ZERO intersection!)
+_coax_path = bezier([
+  (18.0, -2.0, 92.9),
+  (18.0, -2.0, 68.0),
+  (0.0, -14.0, 64.0),
+  (0.0, -14.0, 84.9)
+], segs=28)
+coax_jumper = tube(_coax_path, r=1.8)
+  | mat("coax_jacket", color=(0.08, 0.09, 0.11), metallic=0.05, roughness=0.62)
+
+# 9. Flush M4 base bolts (z0=8.0 flush on base_plate top) & patch corner screws (flush on radome y=-24.0)
+_br = 62.0
+bolt_ne = cyl(3.8, 3.2, segs=6, z0=base_h) | move(_br * cos(pi/4), _br * sin(pi/4), 0) | mat("bolt_steel", color=(0.72, 0.76, 0.82), metallic=0.94, roughness=0.22)
+bolt_nw = cyl(3.8, 3.2, segs=6, z0=base_h) | move(_br * cos(3*pi/4), _br * sin(3*pi/4), 0) | mat("bolt_steel", color=(0.72, 0.76, 0.82), metallic=0.94, roughness=0.22)
+bolt_sw = cyl(3.8, 3.2, segs=6, z0=base_h) | move(_br * cos(5*pi/4), _br * sin(5*pi/4), 0) | mat("bolt_steel", color=(0.72, 0.76, 0.82), metallic=0.94, roughness=0.22)
+bolt_se = cyl(3.8, 3.2, segs=6, z0=base_h) | move(_br * cos(7*pi/4), _br * sin(7*pi/4), 0) | mat("bolt_steel", color=(0.72, 0.76, 0.82), metallic=0.94, roughness=0.22)
+
+screw_bl = cyl(2.2, 2.2, segs=6, axis=y, at=(-29.0, -25.1, pivot_z - 29.0)) | mat("screw_steel", color=(0.76, 0.79, 0.84), metallic=0.95, roughness=0.20)
+screw_br = cyl(2.2, 2.2, segs=6, axis=y, at=(29.0, -25.1, pivot_z - 29.0)) | mat("screw_steel", color=(0.76, 0.79, 0.84), metallic=0.95, roughness=0.20)
+screw_tl = cyl(2.2, 2.2, segs=6, axis=y, at=(-29.0, -25.1, pivot_z + 29.0)) | mat("screw_steel", color=(0.76, 0.79, 0.84), metallic=0.95, roughness=0.20)
+screw_tr = cyl(2.2, 2.2, segs=6, axis=y, at=(29.0, -25.1, pivot_z + 29.0)) | mat("screw_steel", color=(0.76, 0.79, 0.84), metallic=0.95, roughness=0.20)
