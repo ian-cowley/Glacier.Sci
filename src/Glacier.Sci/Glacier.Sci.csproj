@@ -14,8 +14,9 @@
 
     <!-- Package Metadata -->
     <PackageId>Glacier.Sci</PackageId>
-    <Version>1.1.0</Version>
-    <PackageReleaseNotes>v1.1.0: Added ARM64 NEON (AdvSimd) SIMD hot paths for CsrMatrix sparse matrix-vector multiplication with M6 parity tests.</PackageReleaseNotes>
+    <Version>1.2.0</Version>
+    <PackageReleaseNotes>v1.2.0: Added Glacier.Sci.RfImaging pure .NET 10 Native AOT Wi-Fi CSI/SAR 3D bounce imaging engine (Esp32CsiFrame zero-regex parser, CsiPhaseCalibrator CFO/SFO unwrapping + conjugate reference calibration [+38.91 dB SNR], SIMD WifiSar3DReconstructor backprojection [8.3 cm fine 3D error], OBJ/PLY/PNG SarExporters) plus 31-part watertight Sculta 5 GHz ESP32-C5 pan-tilt gimbal CAD (0 lint warnings).
+v1.1.0: Added ARM64 NEON (AdvSimd) SIMD hot paths for CsrMatrix sparse matrix-vector multiplication with M6 parity tests.</PackageReleaseNotes>
     <Authors>Ian Cowley</Authors>
     <Company>Glacier Software</Company>
     <Product>Glacier .NET 10 Ecosystem</Product>
